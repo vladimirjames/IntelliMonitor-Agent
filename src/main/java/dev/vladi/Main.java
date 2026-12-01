@@ -1,6 +1,7 @@
 package dev.vladi;
 import dev.vladi.metrics.JvmMetricsCollector;
 import dev.vladi.model.SystemMetrics;
+import dev.vladi.serializer.MetricsSerializer;
 
 public class Main {
 
@@ -10,8 +11,10 @@ public class Main {
 
         SystemMetrics metrics = collector.collectMetrics();
 
-        System.out.println(metrics);
+        MetricsSerializer serializer = new MetricsSerializer();
+        String json = serializer.toJson(metrics);
 
+        System.out.println(json);
 
     }
 }

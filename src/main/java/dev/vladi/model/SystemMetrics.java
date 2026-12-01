@@ -1,4 +1,5 @@
 package dev.vladi.model;
+import tools.jackson.databind.ObjectMapper;
 
 public record SystemMetrics (
         String applicationName,
