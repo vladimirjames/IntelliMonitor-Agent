@@ -1,5 +1,6 @@
 package dev.vladi;
 import dev.vladi.metrics.JvmMetricsCollector;
+import dev.vladi.model.SystemMetrics;
 
 public class Main {
 
@@ -7,11 +8,9 @@ public class Main {
 
         JvmMetricsCollector collector = new JvmMetricsCollector();
 
-        collector.collectMemoryMetrics();
-        collector.collectCpuMetrics();
-        collector.collectThreadMetrics();
-        collector.collectGcMetrics();
+        SystemMetrics metrics = collector.collectMetrics();
 
+        System.out.println(metrics);
 
 
     }

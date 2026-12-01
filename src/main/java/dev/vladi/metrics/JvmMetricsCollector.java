@@ -3,10 +3,33 @@ import java.lang.management.ManagementFactory;
 import com.sun.management.OperatingSystemMXBean;
 import java.lang.management.ThreadMXBean;
 import java.lang.management.GarbageCollectorMXBean;
+import dev.vladi.model.SystemMetrics;
 
 public class JvmMetricsCollector {
 
-    public void collectMemoryMetrics() {
+    public SystemMetrics collectMetrics() {
+
+        double[] memoryMetrics = collectMemoryMetrics();
+        double cpuUsage = collectCpuMetrics();
+        int[] threadMetrics = collectThreadMetrics();
+        long[] gcMetrics = collectGcMetrics();
+
+        double usedHeapMemoryMB = memoryMetrics[0];
+        double maximumHeapMemoryMB = memoryMetrics[1];
+        double memoryUsagePercentage = memoryMetrics[2];
+
+        int threadCount = threadMetrics[0];
+        int peakThreadCount = threadMetrics[1];
+
+        long gcCollectionCount = gcMetrics[0];
+        long gcCollectionTimeMs = gcMetrics[1];
+
+        return new SystemMetrics("Todo Application", cpuUsage, usedHeapMemoryMB, maximumHeapMemoryMB, memoryUsagePercentage, threadCount, peakThreadCount, gcCollectionCount, gcCollectionTimeMs);
+
+
+    }
+
+    public double[] collectMemoryMetrics() {
 
         var memoryBean = ManagementFactory.getMemoryMXBean();
 
@@ -15,25 +38,24 @@ public class JvmMetricsCollector {
         long maximumHeapMemory = heapMemory.getMax();
 
         double usedHeapMemoryMB = usedHeapMemory / (1024.0 * 1024.0);
-
-
         double maximumHeapMemoryMB = maximumHeapMemory / (1024.0 * 1024.0);
-
 
         System.out.println("Used Heap Memory: " + usedHeapMemoryMB + " MB");
         System.out.println("Maximum Heap Memory: " + maximumHeapMemoryMB + " MB");
 
+        double memoryUsagePercentage = -1;
         if (maximumHeapMemory > 0) {
-            double memoryUsagePercentage = (usedHeapMemoryMB / maximumHeapMemoryMB) * 100;
+            memoryUsagePercentage = (usedHeapMemoryMB / maximumHeapMemoryMB) * 100;
             System.out.println("Memory Usage: " + memoryUsagePercentage + "%");
         } else {
             System.out.println("Memory Usage Unavailable");
         }
 
+        return new double[] {usedHeapMemoryMB, maximumHeapMemoryMB, memoryUsagePercentage};
 
     }
 
-    public void collectCpuMetrics() {
+    public double collectCpuMetrics() {
 
         var osBean = ManagementFactory.getOperatingSystemMXBean();
         OperatingSystemMXBean sunOsBean = (OperatingSystemMXBean) osBean;
@@ -41,27 +63,24 @@ public class JvmMetricsCollector {
         double cpuLoad = sunOsBean.getProcessCpuLoad();
 
         if(cpuLoad >= 0) {
-            double cpuUsage = cpuLoad * 100;
-            System.out.printf("CPU Usage: %.2f%%%n", cpuUsage);
+            return cpuLoad * 100;
         } else {
-            System.out.println("CPU Usage Unavailable");
+            return -1;
         }
 
     }
 
-    public void collectThreadMetrics() {
+    public int[] collectThreadMetrics() {
 
         var threadBean = ManagementFactory.getThreadMXBean();
 
         int threadCount = threadBean.getThreadCount();
         int peakThreadCount = threadBean.getPeakThreadCount();
 
-        System.out.println("Thread Count: " + threadCount);
-        System.out.println("Peak Thread Count: " + peakThreadCount);
-
+        return new int[] {threadCount, peakThreadCount};
     }
 
-    public void collectGcMetrics() {
+    public long[] collectGcMetrics() {
 
         var gcBeans = ManagementFactory.getGarbageCollectorMXBeans();
 
@@ -75,8 +94,7 @@ public class JvmMetricsCollector {
 
         }
 
-        System.out.println("GC Collection Count: " + totalGcCount);
-        System.out.println("GC Collection Time: " + totalGcTime + " ms");
+        return new long[] {totalGcCount, totalGcTime};
 
     }
 
