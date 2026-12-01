@@ -2,6 +2,7 @@ package dev.vladi;
 import dev.vladi.metrics.JvmMetricsCollector;
 import dev.vladi.model.SystemMetrics;
 import dev.vladi.serializer.MetricsSerializer;
+import dev.vladi.sender.MetricsSender;
 
 public class Main {
 
@@ -14,7 +15,7 @@ public class Main {
         MetricsSerializer serializer = new MetricsSerializer();
         String json = serializer.toJson(metrics);
 
-        System.out.println(json);
-
+        MetricsSender sender = new MetricsSender();
+        sender.sendMetrics(json);
     }
 }
